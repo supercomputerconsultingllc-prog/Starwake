@@ -185,10 +185,19 @@ addEventListener('keydown',e=>{
  if(k==='Space')boost()
 })
 addEventListener('keyup',e=>keys.delete(e.code))
+// Keep downward steering out of the browser's scroll and pull-to-refresh gestures.
+// Register on the controls themselves so dialogs and ordinary taps stay native.
+function holdSurface(e){
+ if(e.cancelable&&!deck&&!screen)e.preventDefault()
+}
+for(const surface of document.querySelectorAll('[data-arcade-touch]')){
+ surface.addEventListener('touchstart',holdSurface,{passive:false})
+ surface.addEventListener('touchmove',holdSurface,{passive:false})
+}
 function moveStick(x,y){
- let d=hypot(x,y),f=max(40,d)
+ let d=hypot(x,y),f=max(32,d)
  stick=d<4?{x:0,y:0}:{x:x/f,y:y/f}
- $('joystick').firstElementChild.style.transform='translate('+stick.x*34+'px,'+stick.y*34+'px)'
+ $('joystick').firstElementChild.style.transform='translate('+stick.x*30+'px,'+stick.y*30+'px)'
 }
 function pointerInput(e){
  let {clientX:x,clientY:y,pointerId:id}=e
@@ -210,12 +219,15 @@ addEventListener('pointerdown',e=>{
  if(act==='fire'){
   triggerBuffer=.24;queuedAim=null;firing=true;fireId=id;fireOrigin={x,y};e.preventDefault()
  }else if(e.target.closest('#joystick')||e.pointerType!=='mouse'&&(run.lefty?x>W*.52:x<W*.48)){
+  if(moveId!==null)return
+  e.preventDefault()
   let r=$('joystick').getBoundingClientRect()
   moveId=id;stickOrigin=e.target.closest('#joystick')?{x:r.x+r.width/2,y:r.y+r.height/2}:{x,y}
  }else{
   clicking=true;mouse={x,y};triggerBuffer=.24;queuedAim=mouse
  }
- e.target.setPointerCapture(id);pointerInput(e)
+ const surface=e.target.closest('[data-arcade-touch]')||e.target
+ surface.setPointerCapture(id);pointerInput(e)
 })
 addEventListener('pointermove',pointerInput)
 function pointerDone(e){
@@ -225,6 +237,9 @@ function pointerDone(e){
 }
 addEventListener('pointerup',pointerDone)
 addEventListener('pointercancel',pointerDone)
+addEventListener('lostpointercapture',e=>{
+ if(e.pointerId===moveId||e.pointerId===fireId)pointerDone(e)
+})
 addEventListener('contextmenu',e=>e.preventDefault())
 addEventListener('blur',clearInput)
 document.addEventListener('visibilitychange',()=>{

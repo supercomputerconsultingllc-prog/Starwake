@@ -1,6 +1,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{color-scheme:dark;--cyan:#64efff;--coral:#ff667e;--gold:#ffdb75;--edge:clamp(19px,2.45vw,54px);--top:max(24px,env(safe-area-inset-top));--bottom:max(26px,env(safe-area-inset-bottom));--line:1px solid #a5c8ff3b;--mono:Consolas,'SFMono-Regular','Liberation Mono',monospace}
-body{margin:0;background:#04071c;color:white;font:500 15px/1.25 'Segoe UI',Arial,sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;margin:0;background:#04071c;color:white;font:500 15px/1.25 'Segoe UI',Arial,sans-serif;user-select:none;-webkit-user-select:none}
+[data-arcade-touch]{touch-action:none;overscroll-behavior:none;-webkit-touch-callout:none}
+#joystick b,.pad>*{pointer-events:none}
 button{font:inherit;color:inherit;cursor:pointer;padding:0;background:none;border:none;display:flex;align-items:center;justify-content:center;gap:8px;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
 button:disabled{cursor:default;opacity:.57}

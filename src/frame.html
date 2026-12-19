@@ -30,7 +30,7 @@
  <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V6L21 3V14M9 9 21 6"/><ellipse cx="6" cy="18" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="18" cy="15" rx="3" ry="2.5" fill="currentColor"/></symbol>
  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
 </svg>
-<canvas id="space" aria-label="Starwake space flight. Use WASD or arrows to move, hold F to fire, Space to boost and E to pulse. Press Escape for controls."></canvas>
+<canvas id="space" data-arcade-touch aria-label="Starwake space flight. Use WASD or arrows to move, hold F to fire, Space to boost and E to pulse. Press Escape for controls."></canvas>
 <!--DECK-->
 <div id="hud">
  <section id="life">
@@ -72,10 +72,10 @@
   <button data-action="next" aria-label="Next track" title="Next track (N)"><i data-i="next"></i></button>
  </div>
  <div id="mobile">
-  <div id="joystick"><b></b></div>
-  <button class="pad" id="pulse" data-action="pulse" aria-label="Pulse"><i data-i="pulse"></i><strong></strong></button>
-  <button class="pad" id="boost" data-action="boost" aria-label="Boost"><i data-i="boost"></i><strong></strong></button>
-  <button class="pad" id="fire" data-action="fire" aria-label="Fire"><i data-i="fire"></i></button>
+  <div id="joystick" data-arcade-touch><b></b></div>
+  <button class="pad" id="pulse" data-arcade-touch data-action="pulse" aria-label="Pulse"><i data-i="pulse"></i><strong></strong></button>
+  <button class="pad" id="boost" data-arcade-touch data-action="boost" aria-label="Boost"><i data-i="boost"></i><strong></strong></button>
+  <button class="pad" id="fire" data-arcade-touch data-action="fire" aria-label="Fire"><i data-i="fire"></i></button>
  </div>
  <div id="adversary" hidden><div><b id="bossName"></b><span id="bossPhase"></span></div><div class="xp"><b id="bossHealth"></b></div></div>
  <div id="toast" role="status"></div>

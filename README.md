@@ -41,3 +41,5 @@ Use **Settings → Export save** to transfer a JSON file to another device or br
 Run `node build.cjs` to produce the single-file game. The build enforces a minimum of 164 KiB (167,936 bytes). Run `node test.cjs` for reproducibility, game logic, world streaming, combat, loadout and campaign checks. Both scripts use only Node.js built-ins.
 
 See [art provenance](art/PROVENANCE.md) for the original menu illustration. Flight graphics are drawn procedurally and audio is synthesized with Web Audio.
+
+With Playwright and Chromium installed, run `node test-mobile.cjs` for touch steering, simultaneous fire, release, cancellation and menu scrolling. Set `CHROMIUM_CHANNEL=msedge` to use an installed copy of Edge.

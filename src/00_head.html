@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cosmic Cypher</title>
+<meta name="claude:search" content="Cosmic Cypher is a browser game: an open-universe space shooter where you fly a boombox starship through an endless procedurally generated galaxy, freeing star systems from a villain that silenced all music. Your guns fire on the beat of a live hip-hop soundtrack with five radio stations — boom bap, lo-fi, trap, G-funk and drill. Twin-stick controls for keyboard and mouse, gamepad and touch, with upgrades, missions, bosses and a galaxy map, like a rhythm twin-stick shooter crossed with open-world space exploration.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140c26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:Bungee;src:url(data:font/woff2;base64,%%BUNGEE%%) format("woff2");font-display:block}
+@font-face{font-family:Marker;src:url(data:font/woff2;base64,%%MARKER%%) format("woff2");font-display:block}
+@font-face{font-family:Chakra;font-weight:500;src:url(data:font/woff2;base64,%%CHAKRA5%%) format("woff2");font-display:block}
+@font-face{font-family:Chakra;font-weight:700;src:url(data:font/woff2;base64,%%CHAKRA7%%) format("woff2");font-display:block}
+:root{--ink:#111;--paper:#fff3dc;--yel:#ffd23f;--red:#ff4b3e;--blue:#2b59ff;--mint:#2ee6a6;--pink:#ff5fa2;--cyan:#3ec6ff;--night:#140c26;--st:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);color-scheme:dark}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--paper);font:500 16px/1.45 Chakra,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#cv{position:fixed;inset:0;display:block;touch-action:none;outline:none}
+#safe{position:fixed;inset:0;pointer-events:none;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)}
+.hide{display:none!important}
+.ic{width:1.15em;height:1.15em;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-.18em}
+h1,h2,h3,h4{font-family:Bungee,sans-serif;font-weight:400;margin:0;line-height:1.05}
+p{margin:.5em 0}
+.btn{font:400 17px/1 Bungee,sans-serif;color:var(--ink);background:var(--yel);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:13px 18px;min-height:48px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:transform .06s,box-shadow .06s;touch-action:manipulation}
+.btn:hover{filter:brightness(1.06)}
+.btn:active,.btn.on:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn.alt{background:#fff}.btn.red{background:var(--red);color:#fff}.btn.blue{background:var(--blue);color:#fff}.btn.mint{background:var(--mint)}
+.btn.sm{font-size:13px;min-height:44px;padding:9px 12px;border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
+.btn[disabled]{opacity:.42;cursor:not-allowed}
+.tag{font-family:Marker,cursive;color:var(--pink);font-size:clamp(20px,3.4vw,34px);transform:rotate(-4deg);margin:.2em 0 .5em;text-shadow:2px 2px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(14px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl));z-index:20;overflow:auto}
+.dim{background:rgba(12,8,20,.55);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.panel{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:8px 8px 0 var(--ink);padding:22px;width:min(560px,100%);max-height:100%;overflow:auto;margin:auto}
+.panel h2{font-size:clamp(26px,5vw,40px);margin-bottom:.35em}
+.panel.center{text-align:center}
+.scr,.panel,.tabbody{touch-action:pan-y}
+@media (max-height:480px){#pStats{display:none}.panel{padding:14px 16px}.panel h2{font-size:24px;margin-bottom:.2em}.np{padding:7px 12px}}
+.big{font-size:clamp(32px,7vw,64px)!important}
+</style>
+</head>
+<body>
+<canvas id="cv" tabindex="-1" aria-label="Game view"></canvas>
+<div id="safe"></div>
+
+<style>
+#sLoad,#sTitle{background:transparent;flex-direction:column}
+.title{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;width:min(640px,100%);margin:auto}
+.logo{font:400 clamp(40px,min(12vw,15vh),132px)/.86 Bungee,sans-serif;color:var(--yel);-webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--red),9px 9px 0 var(--ink);margin:0;transform:rotate(-2deg)}
+.logo span{color:var(--cyan);text-shadow:5px 5px 0 var(--blue),9px 9px 0 var(--ink)}
+.menu{display:grid;gap:12px;width:min(340px,100%);margin-top:6px}
+.menu .row{justify-content:center}.menu .row .btn{flex:1}
+.foot{font-size:13px;color:#e8dcc6;max-width:520px;text-shadow:0 1px 2px #000;margin-top:10px}
+.prog{width:min(320px,80vw);height:18px;border:3px solid var(--ink);border-radius:10px;background:rgba(17,14,24,.8);overflow:hidden;box-shadow:4px 4px 0 var(--ink);margin-top:22px}
+.prog i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--yel) 0 10px,#ffb800 10px 20px);transform-origin:left;transform:scaleX(0);transition:transform .2s}
+#ldT{font-family:Marker,cursive;font-size:20px;color:var(--paper);margin:10px 0}
+#ldGo{margin-top:6px;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-5px) rotate(-1deg)}}
+#sLoad{background:radial-gradient(circle at 50% 40%,#3a1a5c,#140c26 70%)}
+</style>
+<div id="sLoad" class="scr">
+  <div class="title">
+    <h1 class="logo">COSMIC<br><span>CYPHER</span></h1>
+    <div class="prog"><i id="ldBar"></i></div>
+    <p id="ldT">Loading…</p>
+    <button id="ldGo" class="btn hide" data-ic="play"> Tap to drop the beat</button>
+  </div>
+</div>
+<div id="sTitle" class="scr hide">
+  <div class="title">
+    <h1 class="logo">COSMIC<br><span>CYPHER</span></h1>
+    <p class="tag">bring the beat back</p>
+    <div class="menu">
+      <button id="tPlay" class="btn" data-ic="play"> Play</button>
+      <button id="tNew" class="btn alt hide" data-ic="rocket"> New game</button>
+      <div class="row"><button id="tSet" class="btn alt sm" data-ic="gear"> Settings</button><button id="tHelp" class="btn alt sm" data-ic="help"> How to play</button></div>
+    </div>
+    <p class="foot">An open-universe space shooter with a hip-hop soundtrack made live in your browser. <b id="tCtl"></b></p>
+  </div>
+</div>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hudL{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));display:flex;gap:9px;align-items:flex-start}
+.lvl{width:50px;height:50px;border-radius:50%;background:var(--blue);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;font:400 19px Bungee,sans-serif;color:#fff;flex:none}
+.bars{display:grid;gap:5px;width:clamp(130px,24vw,230px)}
+.bar{position:relative;height:17px;background:rgba(17,14,24,.78);border:2.5px solid var(--ink);border-radius:9px;overflow:hidden;box-shadow:2px 2px 0 var(--ink)}
+.bar i{position:absolute;inset:0;transform-origin:left;background:var(--red);transition:transform .12s}
+.bar.sh i{background:var(--cyan)}.bar.xp{height:9px}.bar.xp i{background:var(--mint)}
+.bar span{position:absolute;right:7px;top:50%;transform:translateY(-50%);font:700 11px Chakra,sans-serif;color:#fff;text-shadow:0 1px 0 #000,0 0 3px #000}
+#hudC{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);text-align:center;display:grid;justify-items:center}
+.hype{position:relative;width:clamp(150px,30vw,290px);height:24px;border:3px solid var(--ink);border-radius:12px;background:rgba(17,14,24,.78);overflow:hidden;box-shadow:3px 3px 0 var(--ink)}
+.hype i{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);background:repeating-linear-gradient(-45deg,var(--yel) 0 10px,#ffb800 10px 20px);transition:transform .15s}
+.hype span{position:absolute;inset:0;display:grid;place-items:center;font:400 12px Bungee,sans-serif;color:var(--paper);text-shadow:0 0 3px #000,0 1px 0 #000}
+.hype.full{animation:hyp .4s ease-in-out infinite alternate}.hype.full span{color:var(--ink);text-shadow:none}
+@keyframes hyp{to{transform:scale(1.06) rotate(-1deg);box-shadow:3px 3px 0 var(--ink),0 0 22px var(--yel)}}
+#hCombo{font:400 clamp(15px,2.6vw,22px) Bungee,sans-serif;color:var(--yel);-webkit-text-stroke:1px var(--ink);text-shadow:2px 2px 0 var(--ink);margin-top:5px;min-height:1.2em}
+#hudR{position:absolute;right:calc(14px + var(--sr));top:calc(var(--st) + 168px);display:grid;gap:6px;justify-items:end}
+body.touch #hudR{top:calc(var(--st) + 134px)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;padding:3px 11px;font:400 14px Bungee,sans-serif;box-shadow:2px 2px 0 var(--ink);white-space:nowrap}
+.chip.gold{background:var(--yel)}.chip.sm{font:700 11px Chakra,sans-serif;padding:2px 9px}
+#obj{position:absolute;left:calc(12px + var(--sl));top:calc(78px + var(--st));max-width:min(290px,40vw);background:rgba(17,14,24,.75);border:2.5px solid var(--ink);border-left:7px solid var(--yel);border-radius:10px;padding:6px 10px;box-shadow:2px 2px 0 var(--ink)}
+#obj b{display:block;font:400 13px/1.2 Bungee,sans-serif;color:var(--yel)}#obj span{font-size:13px;color:#eadfc9}
+#np{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));max-width:min(420px,38vw);font-size:13px;color:#eadfc9;display:flex;gap:7px;align-items:center;text-shadow:0 1px 2px #000}
+#np::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--nc,var(--yel));border:2px solid var(--ink);flex:none;animation:hyp .5s infinite alternate}
+body.touch #np{display:none}
+#toasts{position:absolute;left:50%;top:calc(var(--st) + 96px);transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(92vw,520px)}
+.toast{background:var(--paper);color:var(--ink);border:2.5px solid var(--ink);border-left:8px solid var(--yel);border-radius:12px;box-shadow:3px 3px 0 var(--ink);padding:6px 12px;font:700 14px/1.3 Chakra,sans-serif;animation:tin .25s ease-out;transition:opacity .4s,transform .4s;text-align:center}
+.toast.out{opacity:0;transform:translateY(-8px)}
+.toast.red{border-left-color:var(--red)}.toast.blue{border-left-color:var(--blue)}.toast.mint{border-left-color:var(--mint)}.toast.pink,.toast.np{border-left-color:var(--pink)}
+@keyframes tin{from{transform:translateY(-10px) scale(.95);opacity:0}}
+#banner{position:absolute;left:0;right:0;top:27%;text-align:center;opacity:0;pointer-events:none}
+#banner.show{animation:ban 2.8s ease-out forwards}
+#banner small{display:block;font:400 clamp(18px,3vw,28px) Marker,cursive;color:var(--paper);text-shadow:2px 2px 0 var(--ink);transform:rotate(-3deg)}
+#banner b{display:block;font:400 clamp(30px,7.4vw,78px)/1 Bungee,sans-serif;color:var(--bc,var(--yel));-webkit-text-stroke:2.5px var(--ink);text-shadow:5px 5px 0 var(--ink);padding:0 10px}
+#banner small{order:2}
+@keyframes ban{0%{opacity:0;transform:scale(1.6) rotate(-4deg)}8%{opacity:1;transform:scale(1) rotate(-2deg)}80%{opacity:1;transform:scale(1.03) rotate(-2deg)}100%{opacity:0;transform:scale(.96) rotate(-2deg)}}
+#hint{position:absolute;left:50%;bottom:calc(var(--sb) + 92px);transform:translateX(-50%);background:var(--ink);color:var(--paper);border:2px solid var(--yel);border-radius:12px;padding:8px 14px;font:700 14px Chakra,sans-serif;width:max-content;max-width:min(88vw,460px);text-align:center;animation:tin .3s}
+body.touch #hint{bottom:calc(var(--sb) + 136px)}
+#topBtns{position:absolute;top:calc(var(--st) + 14px);right:calc(var(--sr) + 182px);display:flex;gap:8px;pointer-events:auto}
+body.touch #topBtns{right:calc(var(--sr) + 148px)}
+.ib{width:46px;height:46px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);box-shadow:3px 3px 0 var(--ink);display:grid;place-items:center;cursor:pointer;font-size:20px;padding:0}
+.ib:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+#touchBtns{display:none}
+body.touch #touchBtns{display:block}
+.tb{position:absolute;pointer-events:auto;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);color:var(--ink);font:400 13px Bungee,sans-serif;display:grid;place-items:center;touch-action:none;cursor:pointer;padding:0}
+.tb.on{transform:translate(3px,3px) scale(.96);box-shadow:1px 1px 0 var(--ink)}
+#bBoost{right:calc(var(--sr) + 22px);bottom:calc(var(--sb) + 24px);width:88px;height:88px;border-radius:50%;background:var(--cyan)}
+#bBoost .ic,#bDrop .ic{width:26px;height:26px}
+#bDrop{right:calc(var(--sr) + 124px);bottom:calc(var(--sb) + 18px);width:64px;height:64px;border-radius:50%;background:#7a6a4a;opacity:.7}
+#bDrop.ready{background:var(--yel);opacity:1;animation:hyp .35s infinite alternate}
+#bAct{right:calc(var(--sr) + 18px);bottom:calc(var(--sb) + 128px);height:54px;padding:0 16px;border-radius:14px;background:var(--yel);display:flex;gap:6px;align-items:center}
+body.touch .ib{width:42px;height:42px}
+body.touch .hype{width:clamp(130px,26vw,290px)}
+@media (max-width:600px){
+  #hudC{left:calc(12px + var(--sl));top:calc(var(--st) + 72px);transform:none;justify-items:start}
+  .hype{width:min(190px,48vw)!important}
+  #hCombo{font-size:15px}
+  #obj{top:calc(var(--st) + 128px);max-width:58vw}
+  #topBtns{flex-direction:column;top:calc(var(--st) + 210px);right:calc(var(--sr) + 14px)!important}
+  #toasts{top:calc(var(--st) + 196px);width:min(70vw,520px);left:calc(50% - 30px)}
+  body.touch #bDrop{right:calc(var(--sr) + 34px);bottom:calc(var(--sb) + 130px)}
+  body.touch #bAct{bottom:calc(var(--sb) + 210px);right:calc(var(--sr) + 18px)}
+  body.touch #hint{bottom:calc(var(--sb) + 76px);max-width:62vw}
+  #banner{top:40%}
+}
+#err{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--sb));z-index:99;background:var(--red);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 14px;font:700 14px Chakra,sans-serif;box-shadow:4px 4px 0 var(--ink)}
+</style>
+<div id="hud" class="hide">
+  <div id="hudL">
+    <div class="lvl" title="Level"><b id="hLvl">1</b></div>
+    <div class="bars">
+      <div class="bar"><i id="hHull"></i><span id="hHullT"></span></div>
+      <div class="bar sh"><i id="hSh"></i><span id="hShT"></span></div>
+      <div class="bar xp"><i id="hXp"></i></div>
+    </div>
+  </div>
+  <div id="hudC"><div class="hype" id="hHypeBox"><i id="hHype"></i><span id="hHypeT">HYPE</span></div><div id="hCombo"></div></div>
+  <div id="hudR"><div class="chip gold" data-ic="gold"><b id="hBars">0</b></div><div class="chip sm" id="hZone"></div></div>
+  <div id="obj"><b id="objT"></b><span id="objS"></span></div>
+  <div id="np"><span id="npT"></span></div>
+  <div id="toasts"></div>
+  <div id="banner"><b id="banT"></b><small id="banS"></small></div>
+  <div id="hint" class="hide"></div>
+  <div id="topBtns"><button class="ib" id="bRadio" data-ic="radio" aria-label="Next radio station"></button><button class="ib" id="bMap" data-ic="map" aria-label="Galaxy map"></button><button class="ib" id="bPause" data-ic="pause" aria-label="Pause"></button></div>
+  <div id="touchBtns"><button class="tb hide" id="bAct" data-ic="dock"> DOCK</button><button class="tb" id="bDrop" data-ic="drop" aria-label="Drop the beat"></button><button class="tb" id="bBoost" data-ic="boost" aria-label="Boost"></button></div>
+</div>
+
+<style>
+.story{width:min(620px,100%)}.story h2{font-size:clamp(24px,4.6vw,38px)}
+.story ul{padding-left:1.1em;margin:.6em 0 1em}.story li{margin:.25em 0}
+.story b{background:var(--yel);padding:0 .2em;border-radius:3px}
+.hub{width:min(920px,100%);height:min(700px,100%);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.hub header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 10px;background:var(--yel);border-bottom:3px solid var(--ink)}
+.hub header small{font-weight:700;font-size:13px}
+.hub header h2{margin:0;font-size:clamp(22px,4vw,34px)}
+.tabs{display:flex;gap:6px;padding:10px 14px;overflow-x:auto;border-bottom:3px solid var(--ink);background:#f3e4c4;flex:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{font:400 13px Bungee,sans-serif;border:2.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;min-height:42px;cursor:pointer;flex:none;display:flex;gap:6px;align-items:center}
+.tabs button.on{background:var(--ink);color:var(--yel)}
+.tabbody{flex:1;overflow:auto;padding:14px 16px 20px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.tabbody h4{font-size:15px;margin:14px 0 8px;display:flex;gap:8px;align-items:baseline}.tabbody h4:first-child{margin-top:2px}
+.tabbody h4 small{font:700 12px Chakra,sans-serif;opacity:.7}
+.tabbody h4.stn{border-left:8px solid var(--nc);padding-left:8px}
+.card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:3px 3px 0 var(--ink)}
+.card.eq{background:#e6fff5}
+.card.big{grid-template-columns:96px minmax(0,1fr) auto}
+.ci{width:52px;height:52px;border-radius:12px;background:var(--ink);color:var(--yel);display:grid;place-items:center;font-size:24px}
+.card.big .ci{width:96px;height:96px;background:#1d1830}
+.ci canvas{width:96px;height:96px}
+.ct b{display:block;font:400 15px/1.15 Bungee,sans-serif}.ct span{display:block;font-size:14px;line-height:1.35;margin-top:2px}.ct em{display:block;font-style:normal;font-weight:700;font-size:12px;margin-top:4px;color:#6a4b00}
+.cb{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.ct .pips{display:inline-flex;gap:3px;margin-top:6px}.pips i{width:12px;height:8px;border-radius:3px;border:2px solid var(--ink);background:#fff}.pips i.f{background:var(--mint)}
+.note{background:#f3e4c4;border:2px dashed var(--ink);border-radius:12px;padding:9px 12px;margin:10px 0;font-size:14px;display:flex;gap:8px;align-items:center}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.sw{display:grid;gap:4px;text-align:left;background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:8px;cursor:pointer;color:var(--ink);font:500 13px Chakra,sans-serif;box-shadow:3px 3px 0 var(--ink);min-height:44px}
+.sw i{height:34px;border-radius:8px;border:2px solid var(--ink)}.sw b{font:400 12px Bungee,sans-serif}.sw.on{background:var(--mint)}.sw[disabled]{opacity:.45}
+canvas.prev.wide{display:block;width:160px;height:160px;margin:14px auto 0;background:#1d1830;border-radius:16px;border:3px solid var(--ink)}
+.hub footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:3px solid var(--ink);background:#f3e4c4}
+@media (max-width:560px){.card,.card.big{grid-template-columns:44px minmax(0,1fr)}.card.big .ci,.ci{width:44px;height:44px}.ci canvas{width:44px;height:44px}.cb{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.cb .btn{flex:1}}
+#stLaunch2{display:none}
+@media (max-height:480px){.hub header{padding:6px 12px;align-items:center}.hub header small{display:none}.hub header h2{font-size:20px}.tabs{padding:5px 10px}.tabs button{min-height:36px;padding:5px 9px;font-size:12px}.hub footer{display:none}#stLaunch2{display:inline-flex}.tabbody{padding:8px 12px 14px}.card{padding:7px 10px;margin:6px 0}}
+</style>
+<div id="sIntro" class="scr dim hide">
+  <div class="panel story">
+    <p class="tag">the year 3030</p>
+    <h2>The galaxy went quiet.</h2>
+    <p>A force called <b>The Mute</b> planted silence pylons in every star system. No beats. No bars. Planets turned grey.</p>
+    <p>You are <b>MC Nova</b>, pilot of the last working boombox in the galaxy. Smash the pylons and the sound comes back.</p>
+    <ul>
+      <li>Your guns fire <b>on the beat</b>. Dash on the beat for a <b>Perfect</b>.</li>
+      <li>Kills fill your <b>Hype</b>. When it's full, drop the beat.</li>
+      <li>Dock at stations for upgrades, jobs, ships and new music.</li>
+      <li>Free 3 systems in a zone to break the barrier around its boss.</li>
+    </ul>
+    <button id="iGo" class="btn" data-ic="bolt"> Bring the beat back</button>
+  </div>
+</div>
+<div id="sPause" class="scr dim hide">
+  <div class="panel">
+    <h2>Paused</h2>
+    <div id="pNp" class="np"></div>
+    <div class="row" style="margin:10px 0 14px"><button id="pRadio" class="btn alt sm" data-ic="radio"> Next station</button><button id="pNext" class="btn alt sm" data-ic="note"> Next track</button></div>
+    <div id="pStats" class="stats"></div>
+    <div class="menu" style="width:100%;margin-top:16px"><button id="pResume" class="btn" data-ic="play"> Resume</button><div class="row"><button id="pSet" class="btn alt sm" data-ic="gear"> Settings</button><button id="pHelp" class="btn alt sm" data-ic="help"> How to play</button></div><button id="pFull" class="btn alt sm hide" data-ic="full"> Fullscreen</button><button id="pQuit" class="btn alt sm" data-ic="close"> Save and quit to title</button></div>
+  </div>
+</div>
+<style>
+.np{background:var(--ink);color:var(--paper);border-radius:12px;padding:10px 14px;display:grid}.np small{font:400 11px Bungee,sans-serif;color:var(--yel)}.np b{font:400 17px Bungee,sans-serif}.np span{font-size:13px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}.stats div{background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:8px;text-align:center}.stats b{display:block;font:400 20px Bungee,sans-serif}.stats span{font-size:12px;font-weight:700}
+#sLevel{flex-direction:column;background:rgba(12,8,20,.6)}
+.lvwrap{width:min(900px,100%);text-align:center;margin:auto}
+.lvwrap h2{color:var(--mint);-webkit-text-stroke:2px var(--ink);text-shadow:5px 5px 0 var(--ink)}
+.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:10px}
+.perk{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px 12px 16px;cursor:pointer;font:500 14px Chakra,sans-serif;transition:transform .1s;min-height:44px}
+.perk:hover{transform:translateY(-4px) rotate(-1deg)}.perk:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.perk i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:30px;border:3px solid var(--ink)}
+.perk.r1 i{color:var(--cyan)}.perk.r2 i{color:var(--yel);box-shadow:0 0 0 4px var(--yel)}
+.perk.r1{background:#e3f6ff}.perk.r2{background:#fff6cc}
+.perk small{font:700 11px Chakra,sans-serif;text-transform:none;opacity:.75}.perk b{font:400 17px Bungee,sans-serif}
+.perk kbd{position:absolute;top:8px;left:10px;font:400 12px Bungee,sans-serif;opacity:.5}
+body.touch .perk kbd{display:none}
+@media (max-width:640px),(max-height:440px){.perks{grid-template-columns:1fr;gap:8px}.perk{grid-template-columns:48px 1fr;justify-items:start;text-align:left;padding:10px 12px;gap:2px 12px}.perk i{width:48px;height:48px;font-size:22px;grid-row:span 3}.perk kbd{display:none}}
+</style>
+<div id="sStation" class="scr dim hide">
+  <div class="panel hub">
+    <header><div><small id="stSys"></small><h2 id="stName">Station</h2></div><div class="row"><div class="chip gold" data-ic="gold"><b id="stBars">0</b></div><button id="stLaunch2" class="btn sm" data-ic="rocket"> Launch</button></div></header>
+    <nav id="stTabs" class="tabs"><button data-tab="jobs" data-ic="target"> Jobs</button><button data-tab="garage" data-ic="wrench"> Garage</button><button data-tab="armory" data-ic="bolt"> Armory</button><button data-tab="hangar" data-ic="ship"> Hangar</button><button data-tab="drip" data-ic="spray"> Drip</button><button data-tab="radio" data-ic="radio"> Radio</button><button data-tab="travel" data-ic="rocket"> Travel</button></nav>
+    <div id="stBody" class="tabbody"></div>
+    <footer><small>Fully repaired · progress saved</small><button id="stLaunch" class="btn" data-ic="rocket"> Launch</button></footer>
+  </div>
+</div>
+<div id="sLevel" class="scr hide"><div class="lvwrap"><h2 class="big">LEVEL <span id="lvN">2</span></h2><p class="tag">pick a perk</p><div id="perks" class="perks"></div></div></div>
+<div id="sDead" class="scr dim hide"><div class="panel center"><p class="tag">the record scratched</p><h2 class="big" style="color:var(--red)">YOU GOT DROPPED</h2><p id="deadT"></p><button id="dRespawn" class="btn" data-ic="play"> Run it back</button></div></div>
+<div id="sEnding" class="scr dim hide"><div class="panel center story"><p class="tag">the galaxy is loud again</p><h2 class="big">YOU BROUGHT THE BEAT BACK</h2><p>The Mute is gone and every station is back on air. The Deep Cypher still hums with static — keep exploring as far as you dare.</p><div id="endStats" class="stats"></div><p></p><button id="eGo" class="btn" data-ic="rocket"> Keep exploring</button></div></div>
+<div id="sConfirm" class="scr dim hide"><div class="panel center"><h2 id="cfmT"></h2><p id="cfmP"></p><div class="row" style="justify-content:center"><button id="cfmNo" class="btn alt">Cancel</button><button id="cfmYes" class="btn red">Confirm</button></div></div></div>
+
+<style>
+.set label{display:grid;gap:4px;font-weight:700;margin:12px 0}
+.set input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}.seg button{font:400 12px Bungee,sans-serif;border:2.5px solid var(--ink);background:#fff;border-radius:10px;padding:8px 11px;min-height:44px;cursor:pointer;color:var(--ink)}.seg button.on{background:var(--ink);color:var(--yel)}
+.tog{display:flex!important;grid-template-columns:none;align-items:center;gap:10px!important}.tog input{width:24px;height:24px;accent-color:var(--blue)}
+.set h4,.help h4{font-size:14px;margin:14px 0 4px}
+.help{width:min(760px,100%)}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.keys div{background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px}
+.keys b{display:block;font:400 13px Bungee,sans-serif;margin-bottom:4px}
+kbd{font:700 12px Chakra,sans-serif;background:var(--ink);color:var(--paper);border-radius:5px;padding:1px 6px}
+#sMap{position:fixed;inset:0;pointer-events:none;z-index:15}
+.maptop{position:absolute;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;pointer-events:auto}
+.maptop h3{font-size:clamp(18px,3.4vw,28px);color:var(--yel);-webkit-text-stroke:1.5px var(--ink);text-shadow:3px 3px 0 var(--ink)}
+.mcard{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));width:min(360px,calc(100% - 24px));pointer-events:auto;background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink);padding:12px 14px}
+.mcard b{display:block;font:400 17px Bungee,sans-serif}.mcard span{font-weight:700;font-size:13px}.mcard p{font-size:14px;margin:6px 0 10px}
+.legend{position:absolute;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));background:rgba(17,14,24,.8);border:2.5px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:12px;display:grid;gap:3px;pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:2px solid var(--ink);vertical-align:-1px}
+@media (max-width:700px){.legend{display:none}}
+</style>
+<div id="sSettings" class="scr dim hide">
+  <div class="panel set">
+    <h2>Settings</h2>
+    <label>Music volume<input id="cfMusic" type="range" min="0" max="1" step="0.05"></label>
+    <label>Sound effects<input id="cfSfx" type="range" min="0" max="1" step="0.05"></label>
+    <h4>Graphics</h4>
+    <div class="seg" id="cfQuality"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="medium">Medium</button><button data-v="low">Low</button></div>
+    <h4>Screen shake</h4>
+    <div class="seg" id="cfShake"><button data-v="1">Full</button><button data-v="0.3">Reduced</button><button data-v="0">Off</button></div>
+    <label class="tog"><input id="cfAuto" type="checkbox"> Auto-fire at the nearest enemy</label>
+    <label class="tog"><input id="cfFps" type="checkbox"> Show frame rate</label>
+    <div class="row" style="justify-content:space-between;margin-top:14px"><button id="cfReset" class="btn red sm">Reset progress</button><button id="cfBack" class="btn">Back</button></div>
+  </div>
+</div>
+<div id="sHelp" class="scr dim hide">
+  <div class="panel help">
+    <h2>How to play</h2>
+    <div class="keys">
+      <div><b>Keyboard and mouse</b><kbd>WASD</kbd> fly · mouse aims · hold <kbd>click</kbd> to fire · <kbd>Space</kbd> or right-click dash · hold <kbd>Shift</kbd> to cruise · <kbd>E</kbd> dock · <kbd>Q</kbd> drop · <kbd>M</kbd> map · <kbd>R</kbd> radio · <kbd>N</kbd> next track · <kbd>F</kbd> auto-fire · <kbd>Esc</kbd> pause</div>
+      <div><b>Touch</b>Drag the left side to fly. Drag the right side to aim and fire — otherwise auto-fire locks on. Tap <kbd>BOOST</kbd> to dash, hold it to cruise. Tap <kbd>DROP</kbd> when hype is full.</div>
+      <div><b>Gamepad</b>Left stick fly · right stick aim and fire · <kbd>A</kbd> dash · <kbd>RB</kbd> cruise · <kbd>Y</kbd> drop · <kbd>B</kbd> dock · <kbd>X</kbd> radio · <kbd>Back</kbd> map · <kbd>Start</kbd> pause</div>
+    </div>
+    <h4>On the beat</h4>
+    <p>Your weapons fire in time with the music, and enemies attack on the beat too — listen and you can read their volleys. The pulse bar at the bottom shows the beat: dash as a marker hits the centre for a <b>Perfect</b> that blasts nearby enemies and refunds the dash.</p>
+    <h4>The drop</h4>
+    <p>Kills, combos and perfect dashes fill <b>Hype</b>. When it's full, trigger the drop: the beat builds, then hits with double damage, faster fire and bass shockwaves on every kick.</p>
+    <h4>The open universe</h4>
+    <p>Every sector is generated: star systems, asteroid fields with gold ore, nebulae hiding mixtapes, black holes, wormholes, wrecks and bootlegger outposts. Destroy a system's Mute pylon to bring its colour back and open its station. Free three systems in a zone to break the barrier around that zone's boss — each boss holds a master tape that unlocks a new radio station.</p>
+    <div class="row" style="justify-content:flex-end"><button id="hBack" class="btn">Got it</button></div>
+  </div>
+</div>
+<div id="sMap" class="hide">
+  <div class="maptop"><h3>Galaxy map</h3><div class="row"><button id="mMe" class="btn alt sm" data-ic="target"> Me</button><button id="mZin" class="btn alt sm" aria-label="Zoom in" data-ic="plus"></button><button id="mZout" class="btn alt sm" aria-label="Zoom out">−</button><button id="mClose" class="btn sm" data-ic="close"> Close</button></div></div>
+  <div id="mCard" class="mcard hide"></div>
+  <div class="legend"><span><i style="background:#ffd27a"></i>Liberated system</span><span><i style="background:#6a5f66;border-color:#ff3d6a"></i>Silenced system</span><span><i style="background:#3ec6ff;border-radius:2px"></i>Station</span><span><i style="background:#ffd23f"></i>Objective</span><span><i style="background:#ff3d6a"></i>Boss lair</span></div>
+</div>
+<div id="err" class="hide"></div>

@@ -45,6 +45,14 @@ function initMaterials() {
   GEO.ring = new THREE.RingGeometry(0.82, 1, 48, 1);
 }
 
+// free a one-off model's own geometry (shared primitives and cached enemy models are kept)
+function disposeObj(o) {
+  if (!o) return;
+  const shared = new Set(Object.values(GEO));
+  for (const m of Object.values(Models.cache)) m.traverse(x => { if (x.geometry) shared.add(x.geometry); });
+  o.traverse(x => { if (x.isMesh && x.geometry && !shared.has(x.geometry)) x.geometry.dispose(); });
+  if (o.parent) o.parent.remove(o);
+}
 // ---- geometry merge ----
 const _NI = new WeakMap();
 function ni(g) { let r = _NI.get(g); if (!r) { r = g.index ? g.toNonIndexed() : g; if (!r.attributes.normal) r.computeVertexNormals(); _NI.set(g, r); } return r; }

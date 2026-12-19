@@ -531,7 +531,7 @@ const Wing = {
   update(dt) {
     for (let i = this.list.length - 1; i >= 0; i--) {
       const w = this.list[i]; w.t += dt;
-      if (w.state === 'gone') { w.obj.parent && w.obj.parent.remove(w.obj); this.list.splice(i, 1); continue; }
+      if (w.state === 'gone') { disposeObj(w.obj); this.list.splice(i, 1); continue; }
       if (G.mode === 'rail') {
         let tds = -9, tx = w.c.side * 17 + Math.sin(w.t * 0.5 + w.wander) * 4, ty = 6 + Math.cos(w.t * 0.4 + w.wander) * 3;
         if (w.state === 'chased') { tds = 55; tx = w.c.side * 10 + Math.sin(w.t * 1.6) * 12; ty = 2 + Math.sin(w.t * 2.1) * 6; }
@@ -579,5 +579,5 @@ const Wing = {
       }
     });
   },
-  clear() { for (const w of this.list) w.obj.parent && w.obj.parent.remove(w.obj); this.list.length = 0; }
+  clear() { for (const w of this.list) disposeObj(w.obj); this.list.length = 0; }
 };

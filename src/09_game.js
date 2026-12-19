@@ -133,7 +133,7 @@ const Game = {
     if (!st._rail) { Rail.build(st); st._rail = { N: Rail.N, len: Rail.len, pos: Rail.pos, F: Rail.F, U: Rail.U, R: Rail.R, bank: Rail.bank }; }
     else Object.assign(Rail, st._rail);
     World.setup(st);
-    if (P && P.obj.parent) P.obj.parent.remove(P.obj);
+    if (P) disposeObj(P.obj);
     Player.create();
     G.lostWing = cp ? Object.assign({}, cp.lostWing) : {};
     Wing.init();
@@ -151,7 +151,7 @@ const Game = {
     G.dmgK = 95 / Music.tr.bpm;
     Music.muffle(false); Music.setMute(false); Music.filterTo(st.muffle ? 900 : 20000);
     Screens.lcdText = `TRACK ${st.no} · ${st.name.toUpperCase()} · "${Music.tr.name}" · ${Music.tr.artist}`;
-    if (R3.ck) { R3.ckScene.remove(R3.ck); }
+    if (R3.ck) disposeObj(R3.ck);
     R3.ck = Models.cockpit(Save.d.paint); R3.ckScene.add(R3.ck);
     R3.compile();
     UI.show(null); UI.showHud(true);
@@ -466,7 +466,7 @@ const Game = {
   quit() { Save.write(); this.toMenu(); },
   toMenu() {
     Boss.clear(); Enemy.clear(); Shots.clear(); EShots.clear(); Pickups.clear(); FX.clear(); this.clearProps();
-    if (P && P.obj.parent) P.obj.parent.remove(P.obj); P = null;
+    if (P) disposeObj(P.obj); P = null;
     G.state = 'menu'; G.mode = 'rail'; UI.showHud(false); HUD.clear(); Engine.stop();
     Music.muffle(false); Music.setMute(false); Music.filterTo(20000); Music.autoNext = true;
     Showroom.enter();

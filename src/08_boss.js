@@ -68,12 +68,16 @@ const Boss = {
       FX.boom(b.pos, Math.min(24, (b.def.size || 12) * 0.9), { c: COL.gold }); FX.flash(b.pos, 300, COL.white, 0.8); FX.ring(b.pos, 200, COL.gold, 1.2);
       Sfx.play('boom', 1, 0.6); Sfx.horn(0, 0.3); G.shake = 1.4; G.flash = 1;
       if (b.obj) b.obj.visible = false; if (b.extra) for (const o of b.extra) o.visible = false;
-      this.b = null; G.boss = null;
+      this.b = null; this.last = b; G.boss = null;
       Game.addHits(b.def.bonus || 30); Game.popText(b.pos, `+${b.def.bonus || 30} BOSS BONUS`, '#ffd23f');
       Game.after(2.2, () => Game.stageClear());
     }
   },
-  clear() { const b = this.b; if (b) { if (b.obj && b.obj.parent) b.obj.parent.remove(b.obj); if (b.extra) for (const o of b.extra) o.parent && o.parent.remove(o); } this.b = null; G.boss = null; G.bossBar = null; }
+  clear() {
+    const b = this.b || this.last;
+    if (b) { disposeObj(b.obj); if (b.extra) b.extra.forEach(disposeObj); }
+    this.b = null; this.last = null; G.boss = null; G.bossBar = null;
+  },
 };
 // shot helper: big glowing projectile from a point
 function bossShot(p, spd, o = {}) { return EShots.aimed(p, spd * G.diffSpd, Object.assign({ dmg: 11, size: 5, r: 1.6, c: COL.ered }, o)); }

@@ -187,7 +187,8 @@ vec3 c=base+line*l*(0.35+pulse*0.4);gl_FragColor=vec4(c,1.0);
 //  Stage environments
 // ---------------------------------------------------------------------
 const World = {
-  kits: [], skyGroup: null, followers: [], anim: [], built: 0, st: null, mats: [],
+  kits: [], skyGroup: null, followers: [], anim: [], built: 0, st: null, mats: [], geos: [],
+  own(mesh) { this.geos.push(mesh.geometry); return mesh; },
   setup(st) {
     const sc = R3.scene;
     this.clear();
@@ -208,9 +209,11 @@ const World = {
   clear() {
     const sc = R3.scene;
     for (const o of [...sc.children]) if (!o.userData.keep) sc.remove(o);
-    for (const k of this.kits) if (k.mesh) k.mesh.dispose();
+    const shared = new Set(Object.values(GEO));
+    for (const k of this.kits) if (k.mesh) { if (!shared.has(k.mesh.geometry)) k.mesh.geometry.dispose(); k.mesh.dispose(); }
     for (const m of this.mats) { m.dispose(); }
-    this.kits = []; this.followers = []; this.anim = []; this.mats = [];
+    for (const g of this.geos) g.dispose();
+    this.kits = []; this.followers = []; this.anim = []; this.mats = []; this.geos = [];
   },
   kit(geo, mat, cap, o) { const k = new Kit(geo, mat, cap, o); this.kits.push(k); R3.scene.add(k.mesh); return k; },
   col(s, x, y, hs, hx, hy) { this.cols.place(s, null, [s, x, y, hs, hx, hy]); },
@@ -225,7 +228,7 @@ const World = {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const m = new THREE.PointsMaterial({ size: DEV.mobile ? 2.2 : 2.6, sizeAttenuation: false, vertexColors: true, map: TX.glow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false });
-    const p = new THREE.Points(g, m); p.renderOrder = -9; this.skyGroup.add(p); this.mats.push(m);
+    const p = this.own(new THREE.Points(g, m)); p.renderOrder = -9; this.skyGroup.add(p); this.mats.push(m);
   },
   // spawn scenery chunks up to `ahead` units past s
   stream(s) {
@@ -305,7 +308,7 @@ const W = {
     const wp = _v2.setFromMatrixPosition(m);
     return k.place(s, m, solid ? [s, x, y, r * 0.85, -r * 0.85, 0] : null, null, hp || 0, [wp.x, wp.y, wp.z, r * 0.9]);
   },
-  calm(s0) { return !!(Game.stage && s0 > Game.stage.len - 260); },
+  calm(s0) { return !!(G.stage && s0 > G.stage.len - 260); },
   around(rng, minR, maxR, yScale) { const a = rng.r(0, TAU), d = rng.r(minR, maxR); return [Math.cos(a) * d, Math.sin(a) * d * (yScale || 1)]; }
 };
 
@@ -321,14 +324,14 @@ const ENVS = {
       this.ore = w.kit(rockGeo(5.1, 1, { col: '#d4b45a', col2: '#5a4a2a' }), MAT.rock, 60, { solid: true, shoot: true, name: 'ore' });
       this.rig = w.kit(Models.m_girder().geometry, MAT.std, 8, { solid: true, name: 'rig' });
       // gas giant + rings at infinity
-      const gt = Bake.gasGiant(['#d9a066', '#8a4a32', '#f2d2a2', '#b8553a'], 3.1).texture;
-      const planet = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.9, metalness: 0, fog: false }));
+      const gt = (this.gasRT || (this.gasRT = Bake.gasGiant(['#d9a066', '#8a4a32', '#f2d2a2', '#b8553a'], 3.1))).texture;
+      const planet = w.own(new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), new THREE.MeshStandardMaterial({ map: gt, roughness: 0.9, metalness: 0, fog: false })));
       planet.scale.setScalar(1300); planet.position.set(-1500, -700, -3300); planet.rotation.set(0.35, 0.4, 0.18); planet.renderOrder = -8;
       w.mats.push(planet.material);
       const rc = TX.canvas(1024, 4, (g, W2) => { const r = new RNG(4); for (let x = 0; x < W2; x++) { const t = x / W2, a = (0.25 + 0.75 * Math.abs(Noise.fbm(t * 9, 1, 2, 3))) * (t < 0.05 ? t / 0.05 : 1) * (t > 0.95 ? (1 - t) / 0.05 : 1) * (Math.abs(t - 0.55) < 0.03 ? 0.15 : 1); g.fillStyle = `rgba(${200 + r.i(0, 40)},${170 + r.i(0, 40)},${130 + r.i(0, 30)},${a})`; g.fillRect(x, 0, 1, 4); } });
-      const rt = TX.tex(rc); const rg = new THREE.RingGeometry(1.35, 2.3, 128, 1), uv = rg.attributes.uv, pp = rg.attributes.position;
+      const rt = this.ringTex || (this.ringTex = TX.tex(rc)); const rg = new THREE.RingGeometry(1.35, 2.3, 128, 1), uv = rg.attributes.uv, pp = rg.attributes.position;
       for (let i = 0; i < uv.count; i++) { const r = Math.hypot(pp.getX(i), pp.getY(i)); uv.setXY(i, (r - 1.35) / 0.95, 0.5); }
-      const ring = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: rt, transparent: true, side: THREE.DoubleSide, fog: false, depthWrite: false, opacity: 0.85 }));
+      const ring = w.own(new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ map: rt, transparent: true, side: THREE.DoubleSide, fog: false, depthWrite: false, opacity: 0.85 })));
       ring.scale.setScalar(1300); ring.position.copy(planet.position); ring.rotation.set(-1.25, 0.3, 0.2); ring.renderOrder = -7;
       w.mats.push(ring.material);
       w.skyGroup.add(planet, ring);
@@ -354,7 +357,7 @@ const ENVS = {
     setup(w, st) {
       const wm = SHADERS.water({ deep: '#062a4a', shallow: '#167a94', sky: '#ff9a6a', sunDir: [0, 0.12, -1], sunCol: '#ffcf8a' });
       w.mats.push(wm);
-      const seg = DEV.mobile ? 110 : 170, water = new THREE.Mesh(new THREE.PlaneGeometry(4400, 4400, seg, seg), wm);
+      const seg = DEV.mobile ? 110 : 170, water = w.own(new THREE.Mesh(new THREE.PlaneGeometry(4400, 4400, seg, seg), wm));
       water.rotation.x = -PI / 2; water.frustumCulled = false; R3.scene.add(water);
       const cell = 4400 / seg;
       w.followers.push(cam => { water.position.set(Math.round(cam.position.x / cell) * cell, 0, Math.round(cam.position.z / cell) * cell); });
@@ -410,19 +413,19 @@ const ENVS = {
       this.signs = TX.neonSigns.map(t => { const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, side: THREE.DoubleSide, depthWrite: false }); w.mats.push(m); return w.kit(GEO.plane, m, 10, {}); });
       this.bridge = w.kit((() => { const mb = new MB(); mb.add(GEO.box, K.dark, '#2a2a34', [0, 0, 0], 0, [140, 4, 8]); mb.add(GEO.box, K.glow, '#ff5fa2', [0, -2.1, -4.05], 0, [138, 0.4, 0.1]); mb.add(GEO.box, K.glow, '#3ec6ff', [0, 2.1, -4.05], 0, [138, 0.3, 0.1]); return mb.geo(false); })(), MAT.std, 14, { solid: true, name: 'bridge' });
       const gm = SHADERS.ground({ base: '#07060c', line: '#3a2a6a', grid: 46 }); w.mats.push(gm);
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), gm); ground.rotation.x = -PI / 2; ground.frustumCulled = false; R3.scene.add(ground);
+      const ground = w.own(new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), gm)); ground.rotation.x = -PI / 2; ground.frustumCulled = false; R3.scene.add(ground);
       w.followers.push(cam => { ground.position.set(cam.position.x, -0.1, cam.position.z); });
       // road ribbon along the whole rail
       const n = Math.floor(Rail.len / 8), pos = [], uv = [], idx = [];
       for (let i = 0; i <= n; i++) { const f = Rail.frame(i * 8, _RF); for (const sx of [-1, 1]) { pos.push(f.p.x + f.R.x * 38 * sx, 0.25, f.p.z + f.R.z * 38 * sx); uv.push(sx > 0 ? 1 : 0, i * 8 / 40); } if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
       const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
-      const rtex = TX.make(256, 256, (g) => { g.fillStyle = '#101016'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } g.fillStyle = '#ffd23f'; g.fillRect(124, 0, 3, 256); g.fillRect(130, 0, 3, 256); g.fillStyle = '#e8e8f0'; for (const x of [60, 192]) g.fillRect(x, 0, 3, 120); g.fillStyle = '#ff5fa2'; g.fillRect(0, 0, 6, 256); g.fillRect(250, 0, 6, 256); }, { repeat: [1, 1] });
+      const rtex = this.roadTex || (this.roadTex = TX.make(256, 256, (g) => { g.fillStyle = '#101016'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } g.fillStyle = '#ffd23f'; g.fillRect(124, 0, 3, 256); g.fillRect(130, 0, 3, 256); g.fillStyle = '#e8e8f0'; for (const x of [60, 192]) g.fillRect(x, 0, 3, 120); g.fillStyle = '#ff5fa2'; g.fillRect(0, 0, 6, 256); g.fillRect(250, 0, 6, 256); }, { repeat: [1, 1] }));
       rtex.wrapT = THREE.RepeatWrapping;
       const rmat = new THREE.MeshStandardMaterial({ map: rtex, roughness: 0.35, metalness: 0.3, emissive: '#ffffff', emissiveMap: rtex, emissiveIntensity: 0.35 }); w.mats.push(rmat);
-      const road = new THREE.Mesh(rg, rmat); road.frustumCulled = false; R3.scene.add(road);
+      const road = w.own(new THREE.Mesh(rg, rmat)); road.frustumCulled = false; R3.scene.add(road);
       // the moon
-      const mt = Bake.rocky(['#cfcac0', '#8a857c', '#e8e2d6'], 4.4).texture;
-      const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ map: mt, fog: false, toneMapped: false }));
+      const mt = (this.moonRT || (this.moonRT = Bake.rocky(['#cfcac0', '#8a857c', '#e8e2d6'], 4.4))).texture;
+      const moon = w.own(new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshBasicMaterial({ map: mt, fog: false, toneMapped: false })));
       moon.scale.setScalar(220); moon.position.set(900, 1100, -2300); w.skyGroup.add(moon); w.mats.push(moon.material);
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: TX.glow, color: '#9ab0ff', blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false, opacity: 0.6 }));
       halo.scale.setScalar(1300); halo.position.copy(moon.position); w.skyGroup.add(halo);
@@ -460,7 +463,7 @@ const ENVS = {
       w.followers.push(Dust.make('#ff9a8a', 0.4));
     },
     chunk(w, k, r, s0) {
-      const fin = Game.stage && s0 > Game.stage.len - 520;
+      const fin = G.stage && s0 > G.stage.len - 520;
       if (fin) return;
       for (let i = 0; i < 2; i++) {
         const s = s0 + 25 + i * 50;
@@ -483,7 +486,7 @@ const Dust = {
     for (let i = 0; i < n; i++) pos.set([r.r(-90, 90), r.r(-60, 60), r.r(-200, 20)], i * 3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const m = new THREE.PointsMaterial({ color: col, size: 0.6, map: TX.glow, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-    const pts = new THREE.Points(g, m); pts.frustumCulled = false; R3.scene.add(pts); World.mats.push(m);
+    const pts = World.own(new THREE.Points(g, m)); pts.frustumCulled = false; R3.scene.add(pts); World.mats.push(m);
     const last = new THREE.Vector3(), d = new THREE.Vector3(), inv = new THREE.Matrix4(), m3 = new THREE.Matrix3();
     let init = false;
     return (cam) => {

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050921">
+<title>Starwake · Afterlight</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2354eeff' d='M32 1 19 31 14 18 1 13Z'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body class="home">
+<svg style="position:fixed;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<!--ICONS-->
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 21 5V11C21 16 16 20 12 22 8 20 3 16 3 11V5Z" fill="currentColor" stroke="none"/><path d="M12 5 18 7V11C18 14 15 17 12 19Z" fill="#154965" stroke="none"/></symbol>
+ <symbol id="i-hull" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 21 3 12C-3 5 6-2 12 5 18-2 27 5 21 12Z"/></symbol>
+ <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 1 20 11 12 23 4 11Z" stroke="#ffdc64" stroke-width="1.4" fill="#ffa723"/><path d="M12 1 4 11H12Z" fill="#fffac2" stroke="none"/><path d="M12 1V11H20Z" fill="#ffda34" stroke="none"/><path d="M12 11H4L12 23Z" stroke="none" fill="#ffcf37"/></symbol>
+ <symbol id="i-up" viewBox="0 0 24 24"><path d="M4 12 12 5 20 12M4 19 12 12 20 19" stroke-width="2.6"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9H6L11 5V19L6 15H3Z" fill="currentColor"/><path d="M15 9Q18 12 15 15M18.5 5.5Q25 12 18.5 18.5"/></symbol>
+ <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9H6L11 5V19L6 15H3Z" fill="currentColor"/><path d="M16 9 22 15M16 15 22 9"/></symbol>
+ <symbol id="i-pause" viewBox="0 0 24 24"><path stroke-width="4.5" stroke-linecap="butt" d="M8 4V20M16 4V20"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4V20L20 12Z" fill="currentColor"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="M4 5V19L15 12Z" fill="currentColor"/><path d="M19 5V19" stroke-width="3"/></symbol>
+ <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12Z"/><path fill="currentColor" d="M12 9 15 12 12 15 9 12Z"/></symbol>
+ <symbol id="i-map" viewBox="0 0 24 24"><path d="M2 5 9 3 15 6 22 4V19L15 21 9 18 2 20ZM9 3V18M15 6V21"/></symbol>
+ <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+ <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M5 10H19M12 10V2"/><path d="M12 3V10H6Q6 3 12 3" fill="currentColor"/></symbol>
+ <symbol id="i-fire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1V7M12 17V23M1 12H7M17 12H23"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+ <symbol id="i-boost" viewBox="0 0 24 24"><path d="M14 2 4 14H11L10 22 20 9H13Z" fill="currentColor" stroke-width="1"/></symbol>
+ <symbol id="i-pulse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M5 5Q-1 12 5 19M19 5Q25 12 19 19"/></symbol>
+ <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 17V6L21 3V14M9 9 21 6"/><ellipse cx="6" cy="18" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="18" cy="15" rx="3" ry="2.5" fill="currentColor"/></symbol>
+ <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4H9M15 4H20V9M20 15V20H15M9 20H4V15"/></symbol>
+</svg>
+<canvas id="space" aria-label="Starwake space flight. Use WASD or arrows to move, hold F to fire, Space to boost and E to pulse. Press Escape for controls."></canvas>
+<!--DECK-->
+<div id="hud">
+ <section id="life">
+  <svg class="brand" viewBox="0 0 254 32" aria-label="Starwake" role="img">
+   <path fill="#62f4ff" d="M0 18 17 13 32 0 26 13 41 15 23 19 10 32 15 20Z"/><path fill="white" d="M5 7 18 11 7 14ZM24 22 34 19 30 26Z"/>
+   <g id="wordmark" transform="translate(50 6) skewX(-13)" fill-rule="evenodd">
+    <path fill="white" d="M21 0H4L0 4V9L3 12H15V15H0V20H17L21 16V11L18 8H6V5H21Z M23 0H45V5H37V20H31V5H23Z M43 20 52 0H60L69 20H62L60 16H51L49 20Z M53 12H59L56 5Z M71 20V0H90L94 4V10L90 14 95 20H87L82 14H77V20Z M77 5V9H88V5Z"/>
+    <path fill="#5cecff" d="M96 0H102L105 13 110 0H116L120 13 124 0H130L124 20H117L113 9 108 20H101Z M127 20 136 0H144L153 20H146L144 16H135L133 20Z M137 12H143L140 5Z M155 20V0H161V8H165L172 0H180L171 10 180 20H172L165 13H161V20Z M182 0H203V5H188V8H201V12H188V15H203V20H182Z"/>
+   </g>
+  </svg>
+  <div class="meter cyan"><i data-i="shield"></i><span><b id="shieldBar"></b></span><strong id="shieldNum">100</strong></div>
+  <div class="meter coral"><i data-i="hull"></i><span><b id="hpBar"></b></span><strong id="hpNum">100</strong></div>
+ </section>
+ <canvas id="compass" aria-hidden="true"></canvas>
+ <div id="top">
+  <button id="money" data-action="shop" title="Shard balance · Upgrade ship (U)"><i data-i="gem"></i><b id="bank">0</b></button>
+  <button class="tile" id="up" data-action="shop" title="Upgrade ship (U)" aria-label="Upgrade ship"><i data-i="up"></i></button>
+  <button class="tile" id="mute" data-action="sound" title="Toggle all audio (V)" aria-label="Toggle all audio"><i data-i="sound"></i></button>
+  <button class="tile deckOnly" data-action="options" aria-label="Settings" title="Settings"><i data-i="gear"></i></button>
+  <button class="tile" data-action="pause" aria-label="Pause" title="Pause &amp; controls (Esc)"><i data-i="pause"></i></button>
+ </div>
+ <button id="mission" data-action="map" title="Contract &amp; sector map (M)"><i data-i="target"></i><span id="goal"></span><b id="count"></b></button>
+ <button id="location" data-action="map" aria-label="Open sector map" title="Sector map (M)">
+  <canvas id="radar"></canvas>
+  <span><small id="sector"></small><strong id="region"></strong><em><kbd>M</kbd> Sector map</em></span>
+ </button>
+ <div id="bindings">
+  <div class="key"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+  <div class="key"><i data-i="mouse"></i><kbd class="autoFire">F</kbd><span>Fire</span></div>
+  <button class="key" data-action="boost"><kbd>Space</kbd><span id="boostKey">Boost</span></button>
+  <button class="key" data-action="pulse"><kbd>E</kbd><span id="pulseKey">Pulse</span></button>
+ </div>
+ <div id="radio">
+  <button class="track" data-action="radio" title="Change station (R)">
+   <span id="eq"><b></b><b></b><b></b><b></b><b></b></span>
+   <span class="details"><strong id="song"></strong><small id="bpm"></small></span>
+  </button>
+  <button data-action="music" id="play" aria-label="Play music" title="Play music"><i data-i="play"></i></button>
+  <button data-action="next" aria-label="Next track" title="Next track (N)"><i data-i="next"></i></button>
+ </div>
+ <div id="mobile">
+  <div id="joystick"><b></b></div>
+  <button class="pad" id="pulse" data-action="pulse" aria-label="Pulse"><i data-i="pulse"></i><strong></strong></button>
+  <button class="pad" id="boost" data-action="boost" aria-label="Boost"><i data-i="boost"></i><strong></strong></button>
+  <button class="pad" id="fire" data-action="fire" aria-label="Fire"><i data-i="fire"></i></button>
+ </div>
+ <div id="adversary" hidden><div><b id="bossName"></b><span id="bossPhase"></span></div><div class="xp"><b id="bossHealth"></b></div></div>
+ <div id="toast" role="status"></div>
+</div>
+<dialog id="panel" aria-labelledby="title"></dialog>
+<script>/*JS*/</script>
+</body>
+</html>

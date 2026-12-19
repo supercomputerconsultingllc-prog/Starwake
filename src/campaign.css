@@ -1,0 +1,13 @@
+.chapters{display:flex;gap:6px;margin-bottom:14px}
+.chapters button{height:44px;flex:1;background:#0f2140;border:1px solid #a9cfff44;border-radius:9px;font:bold 14px var(--mono)}
+.chapters .locked{color:#93a3c1;background:#070d21}
+.chapters .done{color:#7effbc;border-bottom:3px solid}
+.chapters [aria-pressed=true]{color:#021629;background:var(--cyan);border-color:var(--cyan)}
+.opScene{position:relative;border-radius:15px;overflow:hidden;background:#080e2c}
+.opScene canvas{width:100%;display:block}
+.opScene>div{position:absolute;inset:0;background:linear-gradient(90deg,#070f28ed,transparent 70%);display:flex;flex-direction:column;justify-content:center;padding-left:5%}
+.opScene b{font-size:clamp(19px,5vw,26px);letter-spacing:-.6px;margin-top:3px}
+.opLine,.opLine span{display:flex;gap:5px;align-items:center}
+.opLine{justify-content:space-between;font:700 13px var(--mono);color:#cbd6eb;margin:15px 0}
+.opLine i{width:17px}
+@media(max-width:380px){.opLine{font-size:12px}.opScene small{font-size:10px}}

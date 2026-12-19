@@ -1,0 +1,35 @@
+<section id="deck" aria-label="Main menu">
+ <div class="vista"></div>
+ <div class="drift" aria-hidden="true"></div>
+ <button id="pilot" data-action="log" title="Pilot log">
+  <svg viewBox="0 0 56 58" width="54" height="56" aria-hidden="true">
+   <defs>
+    <linearGradient id="helm"><stop stop-color="#63749a"/><stop offset=".65" stop-color="#eff6ff"/><stop offset="1" stop-color="#8dc2ec"/></linearGradient>
+    <linearGradient id="glass" x2=".22" y2="1"><stop stop-color="#ffdb79"/><stop offset=".49" stop-color="#ff6c24"/><stop offset=".98" stop-color="#7c0c36"/></linearGradient>
+   </defs>
+   <path d="M28 1 52 15V43L28 57 4 43V15Z" fill="#081932" stroke="#5df4ff" stroke-width="1.4"/>
+   <path d="M28 5 49 17V41L28 53 7 41V17Z" fill="#125178"/>
+   <path d="M8 40 11 36 19 34H37L45 36 49 41 28 53Z" fill="#081225"/>
+   <path d="M16 36 23 42V50L9 41ZM39 35 33 43V50L47 41Z" fill="#f26838"/>
+   <path d="M15 36 12 28V22Q13 10 28 9Q42 9 44 23L41 34 34 42H23Z" fill="url(#helm)" stroke="#040e25" stroke-width="1.5"/>
+   <path d="M25 10H31L29 18H25Z" fill="#ff6836"/>
+   <path d="M16 26Q17 18 28 18H36Q42 18 42 26L40 32 30 37 20 33Z" fill="url(#glass)" stroke="#091731" stroke-width="3"/>
+   <path d="M23 22 28 20H39L34 22ZM20 24 22 23 21 27H19Z" fill="#fff6d5"/>
+   <path d="M16 30 23 36 32 38 40 33 38 38 33 43H25L18 39Z" fill="url(#helm)" stroke="#06102b"/>
+   <path d="M26 39H34L32 42H28Z" fill="#1b3351"/>
+   <path d="M12 24 17 23 18 34 14 33 11 29Z" fill="#a9bad9" stroke="#0e2746"/>
+  </svg>
+  <span><small id="pilotGrade"></small><strong id="pilotName"></strong><em class="xp"><b id="pilotFill"></b></em></span>
+ </button>
+ <main class="launch">
+  <h1 aria-label="Starwake Afterlight"><svg viewBox="44 6 210 20" role="img"><use href="#wordmark"/></svg><span>Afterlight</span></h1>
+  <nav aria-label="Game modes">
+   <button id="fly" data-action="launch"><i data-i="play"></i><span id="launchText">Free flight</span><i data-i="forward"></i></button>
+   <button data-action="campaign"><i data-i="route"></i>Campaign</button>
+   <button data-action="fleet"><i data-i="ship"></i>Fleet bay</button>
+   <button data-action="race"><i data-i="wave"></i>Beat Run</button>
+  </nav>
+ </main>
+ <div class="deckFoot"><button data-action="help"><i data-i="controls"></i>Controls</button><span>V2.0</span></div>
+ <div id="saveNotice" role="status"></div>
+</section>

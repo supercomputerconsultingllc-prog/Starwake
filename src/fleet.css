@@ -1,0 +1,73 @@
+dialog:has(#fleetBay){width:min(650px,94vw)}
+.fleetFunds{color:var(--gold);display:flex;align-items:center;gap:6px;font:700 17px var(--mono);position:absolute;right:76px;top:35px}
+.fleetDetail{display:grid;grid-template-columns:1.13fr 1fr;gap:22px;align-items:stretch}
+.fleetStage{position:relative;border:var(--line);overflow:hidden;border-radius:14px;min-height:236px}
+#fleetHero{width:100%;height:100%;position:absolute;inset:0}
+.fleetStage small{position:absolute;bottom:13px;left:13px;font-size:10px;letter-spacing:1.2px;color:#becce5}
+.fleetSpecs{align-self:center}
+.fleetSpecs small,.fleetWeapon{color:var(--accent)}
+.fleetSpecs h2{font-size:27px;letter-spacing:-.85px;margin:3px 0 17px}
+.fleetMetrics{display:grid;gap:11px}
+.fleetMetrics div{display:grid;grid-template-columns:74px 1fr 66px;gap:8px;align-items:center}
+.fleetMetrics span{color:#c8d7ef;font-size:13px}
+.fleetMetrics strong{text-align:right;font:700 14px var(--mono)}
+.fleetMetrics em{background:#7489bd40;height:5px;transform:skewX(-17deg);overflow:hidden}
+.fleetMetrics b{display:block;height:100%;background:var(--accent)}
+.fleetWeapon{display:flex;gap:7px;align-items:center;margin-top:20px}
+.fleetWeapon i{width:17px;height:17px}
+.fleetSpecs p{font-size:13px;line-height:1.43;margin:5px 0 0;min-height:3em}
+.fleetChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:18px 0 6px}
+.fleetCard{flex-direction:column;gap:2px;padding:5px 0 10px;border:var(--line);border-radius:11px;font-size:14px;background:#040c21a1;overflow:hidden}
+.fleetCard canvas{width:94%;max-width:125px;display:block}
+.fleetCard span{display:flex;align-items:center;gap:2px;font:700 12px var(--mono);min-height:17px}
+.fleetCard i{width:14px;height:14px}
+.fleetCard[aria-pressed=true]{border-color:var(--ship);background:#152442;box-shadow:inset 0 0 26px #a7d9ff14}
+.fleetCard:hover,.fleetCard[aria-pressed=true] b{color:var(--ship)}
+.fleetActions{display:grid;grid-template-columns:1fr 1.53fr;gap:9px}
+.fleetActions button{padding-inline:6px}
+.fleetActions .main:disabled{background:#1f2b44;color:#cedaf5;opacity:1}
+@media(max-width:750px){
+ .fleetFunds{top:25px;right:68px;font-size:15px}
+ .fleetFunds i{width:19px;height:19px}
+ .fleetDetail{gap:15px}
+}
+@media(max-width:580px){
+ .fleetDetail{display:block}
+ .fleetStage{min-height:0;height:clamp(126px,20vh,184px);margin-bottom:14px}
+ .fleetStage small{font-size:9px;bottom:10px;left:10px}
+ .fleetSpecs h2{font-size:24px;margin:1px 0 10px}
+ .fleetMetrics{gap:7px}
+ .fleetWeapon{margin-top:13px;font-size:14px}
+ .fleetSpecs p{min-height:0}
+ .fleetChoices{gap:5px;margin:12px 0 3px}
+ .fleetCard{padding:3px 0 6px;font-size:clamp(11px,3vw,13px)}
+ .fleetCard span{font-size:11px}
+ .fleetActions button{font-size:13px;gap:4px}
+}
+@media(max-width:360px){
+ dialog:has(#fleetBay){padding:14px}
+ .fleetFunds{right:61px;top:20px}
+ .fleetActions button:first-child i{display:none}
+ .fleetActions button{font-size:12px}
+ .fleetCard b{font-size:10px}
+}
+@media(max-height:540px) and (min-width:581px){
+ dialog:has(#fleetBay){width:min(825px,95vw);padding:13px;max-height:96dvh}
+ dialog:has(#fleetBay)>small{display:none}
+ dialog:has(#fleetBay) h1{font-size:22px;margin:0 0 12px}
+ dialog:has(#fleetBay) .close{top:8px;right:12px;width:31px;height:31px}
+ .fleetFunds{top:14px;right:59px}
+ #fleetBay{display:grid;grid-template-columns:86px 1fr;gap:8px 15px}
+ .fleetDetail{grid-template-columns:1fr 1.14fr}
+ .fleetStage{min-height:165px}
+ .fleetSpecs small{font-size:10px}
+ .fleetSpecs h2{font-size:22px;margin-bottom:8px}
+ .fleetMetrics{gap:5px}
+ .fleetWeapon{margin-top:8px}
+ .fleetSpecs p{font-size:12px;min-height:0}
+ .fleetChoices{grid-column:1;grid-row:1/3;grid-template-columns:1fr;grid-template-rows:repeat(4,1fr);gap:5px;margin:0}
+ .fleetCard{padding:3px 1px;font-size:11px;gap:0}
+ .fleetCard span{font-size:10px;min-height:12px}
+ .fleetCard canvas{width:57px}
+ .fleetActions button{font-size:13px;padding-block:7px;min-height:37px;margin-top:0}
+}

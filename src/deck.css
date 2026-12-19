@@ -1,0 +1,111 @@
+/* Main menu and pilot records */
+#deck,.deckOnly{display:none}
+.home #space,.home #hud>:not(#top,#radio),.home #top [data-action=pause],.home #up{display:none!important}
+.home .deckOnly{display:flex}
+.home #deck{position:fixed;inset:0;display:block;isolation:isolate;overflow:hidden;background:#020817}
+.home #hud{background:none}
+#deck .vista,#deck .drift{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#deck .vista{background:linear-gradient(0deg,#03091edd,transparent 22%,transparent 83%,#02071c59),linear-gradient(90deg,#02071955,transparent 68%),url('data:image/webp;base64,/*ART*/') center / cover no-repeat}
+#deck .drift b{position:absolute;width:2px;height:2px;border-radius:50%;background:#dcffff;box-shadow:0 0 7px 1px #73eafa;animation:trail 14s linear infinite;opacity:0}
+@keyframes trail{0%{transform:translate(12vw,-9vh)}27%{opacity:.85}65%{opacity:.45}100%{transform:translate(-26vw,24vh);opacity:0}}
+#pilot{gap:12px;position:absolute;top:var(--top);left:max(var(--edge),env(safe-area-inset-left));text-align:left}
+#pilot strong{display:block;font-size:19px;font-weight:700;line-height:1.18}
+#pilot small{font-size:11px;margin-bottom:2px;letter-spacing:1.8px}
+#pilot em{width:104px;margin-top:7px}
+.xp{height:4px;background:#a2d4f52b;display:block;border-radius:10px;overflow:hidden}
+.xp b{background:var(--cyan);display:block;height:100%}
+.launch{position:absolute;left:7%;width:min(34vw,740px);top:49%;transform:translateY(-50%)}
+.launch h1{margin:0 0 clamp(32px,6.1vh,84px);line-height:1}
+.launch h1 svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 5px 22px #4b8bfd47)}
+.launch h1 span{margin-top:4.4%;letter-spacing:.69em;font-size:clamp(13px,1.23vw,25px);text-transform:uppercase;font-weight:600;display:flex;gap:4%;align-items:center;color:#ecfaff;line-height:1}
+.launch h1 span:before,.launch h1 span:after{content:"";flex:1;height:1px;background:linear-gradient(to right,#60ebff00,#70eaff)}
+.launch h1 span:after{transform:rotate(180deg);margin-left:-.69em}
+.launch nav{width:min(84%,326px);display:flex;flex-direction:column;gap:clamp(5px,1.1vh,16px)}
+.launch nav button{position:relative;height:clamp(40px,6.2vh,72px);justify-content:flex-start;gap:20px;padding:0 24px;font-size:clamp(16px,1.32vw,23px);font-weight:600;letter-spacing:.4px;border-radius:5px;border:1px solid transparent;text-shadow:0 2px 7px #010519;transition:background .16s,transform .16s}
+.launch nav button i{width:1.25em;height:1.25em;color:#82edff}
+.launch nav button:hover,.launch nav button:focus-visible{background:linear-gradient(95deg,#19436999,transparent);border-left-color:#62f6ff;transform:translateX(6px)}
+#fly{height:clamp(54px,7.5vh,81px);background:linear-gradient(106deg,#99fcff,#4ee6ff 83%,#2eccf1 83.2% 85%,#65edff 85.2%);color:#00172a;text-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);font-weight:800;letter-spacing:.2px;font-size:clamp(18px,1.56vw,27px);margin-bottom:5px}
+#fly i{color:inherit;width:1em;height:1em}
+#fly i:last-child{margin-left:auto}
+#fly:hover,#fly:focus-visible{background:#c1ffff}
+#fly:active{transform:scale(.98)}
+.deckFoot{display:flex;align-items:center;gap:18px;position:absolute;bottom:calc(var(--bottom) + 6px);left:max(var(--edge),env(safe-area-inset-left))}
+.deckFoot button,.deckFoot a{color:#e6efff;font-weight:600;display:flex;align-items:center;gap:9px;text-decoration:none;padding:8px 0}
+.deckFoot button:hover,.deckFoot a:hover{color:var(--cyan)}
+.deckFoot span{font:13px var(--mono);color:#abb7d9;border-left:var(--line);padding-left:18px}
+#saveNotice{position:absolute;bottom:var(--bottom);left:50%;max-width:40%;text-align:center;transform:translateX(-50%);font-size:14px;color:#c6ffee}
+#radio,.tile{backdrop-filter:blur(9px)}
+#panel[data-view="log"]{width:min(585px,94vw)}
+#panel[data-view="options"] .choice{padding:10px 14px}
+#panel[data-view="options"] .choice b{font-size:14px;flex-shrink:0}
+.sep{height:1px;background:#889ecc33;margin:20px 0}
+.records,.medals{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0 24px}
+.records div,.medal{padding:12px;border:var(--line);border-radius:12px;background:#07102b66}
+.records b{font-size:17px}
+.records span,.medal span{display:block;color:#bcd1e8;font-size:13px;margin-top:4px}
+.medals{grid-template-columns:1fr 1fr;margin-bottom:13px}
+.medal{display:flex;align-items:center;gap:13px;font-size:15px;line-height:1.1}
+.medal i{color:#6a8da8;width:26px;height:26px}.medal .xp{margin-top:10px;height:3px}.medal div{flex:1}
+.medal.earned i{color:#ffe391}.medal.earned .xp b{background:#ffe391}
+#hud #adversary{position:absolute;left:50%;transform:translateX(-50%);width:min(31vw,420px);top:var(--top);background:#0509209c;padding:10px 14px;border-radius:10px}
+#bossPhase{color:#fff;font:12px var(--mono)}
+#adversary>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font-weight:700}
+#adversary .xp{height:6px}
+.duel #compass{visibility:hidden}
+body.quietMotion *{animation:none!important;transition:none!important}
+.lefty.touch #mobile>*{transform-origin:center}
+.lefty.touch #joystick{left:auto;right:max(24px,env(safe-area-inset-right))}
+.lefty.touch #fire{right:auto;left:max(18px,env(safe-area-inset-left))}
+.lefty.touch #pulse{right:auto;left:calc(max(18px,env(safe-area-inset-left)) + 61px)}
+.lefty.touch #boost{right:auto;left:calc(max(18px,env(safe-area-inset-left)) + 99px)}
+.home.touch #radio{bottom:var(--bottom);right:max(var(--edge),env(safe-area-inset-right));left:auto;transform:none}
+.home.touch #play,.home #eq{display:flex}
+.home.touch #radio button{height:44px;width:32px}
+.home.touch #radio .track{width:auto}
+.home.touch #radio .details{display:block}
+@media(min-aspect-ratio:2/1){
+ #deck .vista{background-position:center 41%}
+ .launch{width:min(34vw,88vh)}
+}
+@media(max-aspect-ratio:1/1){
+ #deck .vista{background-size:auto,auto,auto 56%;background-position:center,center,right top}
+ #deck .vista:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 32%,#03071a63 41%,#020817 55%,#0b1632)}
+ .launch{top:48%;width:min(82%,500px);left:50%;transform:translateX(-50%)}
+ .launch h1{margin:0 0 3vh}
+ .launch h1 span{font-size:clamp(11px,2.8vw,17px)}
+ .launch nav{margin:auto;width:100%;gap:.37vh}
+ .launch nav button,#fly{height:min(6.4vh,65px);font-size:clamp(16px,2.14vh,20px)}
+ .launch nav button{padding:0 21px}
+ .home.touch #radio .details{display:none}
+}
+@media(max-width:750px),(max-height:540px){
+ #pilot svg{width:40px;height:42px}
+ #pilot{gap:6px}#pilot strong{font-size:15px}#pilot em{width:68px;margin-top:3px;height:3px}#pilot small{font-size:9px}
+ .deckFoot{gap:11px;bottom:var(--bottom);font-size:13px}
+ .deckFoot span{display:none}
+ #saveNotice{bottom:calc(var(--bottom) + 47px);max-width:95%;width:94%;font-size:12px}
+ .home.touch #radio button{width:32px;height:39px}
+ #hud #adversary{top:calc(var(--top) + 73px);width:56vw;padding:5px 10px;font-size:13px}
+ .duel #toast{top:calc(var(--top) + 118px)}
+ .medals{grid-template-columns:1fr}
+ .records div{padding:8px}.records b{font-size:14px}
+}
+@media(max-width:400px){
+ .home.touch #radio .track{padding-right:1px}
+ .home.touch #radio{padding:0 6px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .launch{top:50%;left:6vw;width:34vw}
+ .launch h1{margin-bottom:3.3vh}
+ .launch h1 span{font-size:10px}
+ .launch nav{gap:0;max-width:248px}
+ .launch nav button,#fly{gap:16px;padding:0 17px;height:10vh;min-height:32px;font-size:15px}
+ .deckFoot{bottom:5px}
+ #hud #adversary{top:var(--top);width:33vw}.duel #toast{top:calc(var(--top) + 49px)}
+ .home.touch #radio .details{display:none}
+}
+@media(max-height:680px) and (orientation:portrait){
+ .launch{top:45%}.launch h1{margin-bottom:2.2vh}.launch nav button,#fly{height:6.8vh}
+}
+@media (max-aspect-ratio:1/2){#deck .vista{background-size:auto,auto,auto 47%;background-position:center,center,93% 0}#deck .vista:after{background:linear-gradient(transparent 30%,#020817 47%,#0a1531)}}
+@media (orientation:portrait) and (min-width:600px){#deck .vista{background-size:auto,auto,auto 66%;background-position:center,center,94% 0}}
